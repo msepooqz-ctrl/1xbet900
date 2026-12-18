@@ -8,7 +8,11 @@ import { initFirebaseAnalytics } from './utils/firebaseClient';
 initAntiTamper();
 void initFirebaseAnalytics();
 if (import.meta.env.PROD) {
-  registerSW({ immediate: true });
+  try {
+    registerSW({ immediate: true });
+  } catch {
+    // Ignore restricted Service Worker environments on static hosts
+  }
 } else if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
   navigator.serviceWorker
     .getRegistrations()

@@ -1,54 +1,10 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import crypto from 'crypto';
 import {transformSync} from 'esbuild';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
-
-function sealProductionScript(plainCode: string, isModule: boolean): string {
-  const plain = Buffer.from(plainCode, 'utf8');
-  const key = crypto.randomBytes(16);
-  const iv = crypto.randomBytes(16);
-
-  let s0 = (key.readUInt32BE(0) ^ iv.readUInt32BE(0) ^ 0x9e3779b9) >>> 0;
-  let s1 = (key.readUInt32BE(4) ^ iv.readUInt32BE(4) ^ 0x85ebca6b) >>> 0;
-  let s2 = (key.readUInt32BE(8) ^ iv.readUInt32BE(8) ^ 0xc2b2ae35) >>> 0;
-  let s3 = (key.readUInt32BE(12) ^ iv.readUInt32BE(12) ^ 0x27d4eb2f) >>> 0;
-
-  const cipher = Buffer.allocUnsafe(plain.length);
-  let mac = 0x811c9dc5 >>> 0;
-  for (let i = 0; i < plain.length; i++) {
-    s0 = (s0 + 0x6d2b79f5) >>> 0;
-    let t = Math.imul(s0 ^ (s0 >>> 15), 1 | s0) >>> 0;
-    t = ((t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t) >>> 0;
-    s1 = (Math.imul(s1 ^ (s1 >>> 13), 0x45d9f3b) + Math.imul(i + 1, 0x27d4eb2d)) >>> 0;
-    s2 = (((s2 << 7) | (s2 >>> 25)) ^ t ^ s1) >>> 0;
-    s3 = (Math.imul(s3 ^ s2, 0x165667b1) + (s0 >>> 3)) >>> 0;
-    const maskByte = ((t >>> 16) ^ (s1 >>> 8) ^ s2 ^ (s3 >>> 11)) & 0xff;
-    const b = plain[i];
-    mac = Math.imul(mac ^ b, 0x01000193) >>> 0;
-    cipher[i] = b ^ maskByte;
-  }
-
-  const kHex = key.toString('hex');
-  const iHex = iv.toString('hex');
-  const mHex = mac.toString(16).padStart(8, '0');
-  const ctB64 = cipher.toString('base64');
-
-  const execStmt = isModule
-    ? 'await import(u);URL.revokeObjectURL(u);'
-    : 'const s=document.createElement("script");s.src=u;s.onload=s.onerror=()=>URL.revokeObjectURL(u);(document.body||document.head).appendChild(s);';
-
-  const loaderSrc = `(async()=>{const d=(h)=>{const a=new Uint32Array(4);for(let i=0;i<4;i++)a[i]=parseInt(h.slice(i*8,i*8+8),16)>>>0;return a;};const k=d("${kHex}"),v=d("${iHex}"),raw=atob("${ctB64}"),n=raw.length,out=new Uint8Array(n);let s0=(k[0]^v[0]^0x9e3779b9)>>>0,s1=(k[1]^v[1]^0x85ebca6b)>>>0,s2=(k[2]^v[2]^0xc2b2ae35)>>>0,s3=(k[3]^v[3]^0x27d4eb2f)>>>0,mac=0x811c9dc5>>>0;for(let i=0;i<n;i++){s0=(s0+0x6d2b79f5)>>>0;let t=Math.imul(s0^(s0>>>15),1|s0)>>>0;t=((t+Math.imul(t^(t>>>7),61|t))^t)>>>0;s1=(Math.imul(s1^(s1>>>13),0x45d9f3b)+Math.imul(i+1,0x27d4eb2d))>>>0;s2=(((s2<<7)|(s2>>>25))^t^s1)>>>0;s3=(Math.imul(s3^s2,0x165667b1)+(s0>>>3))>>>0;const m=((t>>>16)^(s1>>>8)^s2^(s3>>>11))&0xff;const b=raw.charCodeAt(i)^m;out[i]=b;mac=Math.imul(mac^b,0x01000193)>>>0;}if(mac.toString(16).padStart(8,"0")!=="${mHex}")throw new Error("Integrity error");const u=URL.createObjectURL(new Blob([out],{type:"text/javascript;charset=utf-8"}));${execStmt}})();`;
-
-  return transformSync(loaderSrc, {
-    loader: 'js',
-    minify: true,
-    legalComments: 'none',
-  }).code.replace(/<\/script/gi, '<\\/script');
-}
 
 export default defineConfig(({mode}) => {
   const isProd = mode === 'production';
@@ -189,10 +145,9 @@ export default defineConfig(({mode}) => {
                     minify: true,
                     drop: ['console', 'debugger'],
                     legalComments: 'none',
-                  }).code;
-                  const sealedJs = sealProductionScript(js, true);
+                  }).code.replace(/<\/script/gi, '<\\/script');
                   fs.rmSync(jsFile, {force: true});
-                  inlinedScripts.push(`<script type="module">${sealedJs}</script>`);
+                  inlinedScripts.push(`<script type="module">${js}</script>`);
                   return '';
                 }
                 return full;
@@ -225,8 +180,7 @@ export default defineConfig(({mode}) => {
               minify: true,
               drop: ['console', 'debugger'],
               legalComments: 'none',
-            }).code;
-            const sealedDashJs = sealProductionScript(minJs, false);
+            }).code.replace(/<\/script/gi, '<\\/script');
 
             dashHtml = dashHtml.replace(
               /<link\s+rel=["']stylesheet["']\s+href=["'](?:\.\/|\/dashboard\/)?dashboard\.css["']\s*\/?>/i,
@@ -234,7 +188,7 @@ export default defineConfig(({mode}) => {
             );
             dashHtml = dashHtml.replace(
               /<script(?:\s+type=["']module["'])?\s+src=["'](?:\.\/|\/dashboard\/)?dashboard\.js["']\s*><\/script>/i,
-              () => `<script>${sealedDashJs}</script>`
+              () => `<script>${minJs}</script>`
             );
             fs.writeFileSync(path.join(distDir, 'dashboard.html'), dashHtml, 'utf8');
           }
