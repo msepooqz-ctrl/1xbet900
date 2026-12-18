@@ -58,17 +58,23 @@ export const GAME_CATEGORIES = ['الكل', 'لك', 'الأفضل', 'اليان�
 export const LOCKED_PLATFORM_NAME = '1XBET' as const;
 
 const _W_MASK = [0x5a, 0xa5, 0x3c, 0xc3, 0x71, 0x17, 0x89, 0x98, 0x42, 0x24, 0x6f] as const;
-const _W_MAIN_DATA = [0x6a, 0x94, 0x0e, 0xf2, 0x44, 0x26, 0xbb, 0xac, 0x71, 0x14, 0x57] as const;
-const _W_THIRD_DATA = [0x6a, 0x94, 0x0e, 0xf2, 0x44, 0x26, 0xbb, 0xac, 0x71, 0x14, 0x58] as const;
-const _WALLET_MAIN = String.fromCharCode(..._W_MAIN_DATA.map((b, i) => b ^ _W_MASK[i]));
-const _WALLET_THIRD = String.fromCharCode(..._W_THIRD_DATA.map((b, i) => b ^ _W_MASK[i]));
+const _W_VODAFONE_DATA = [0x6a, 0x94, 0x0c, 0xf2, 0x46, 0x25, 0xb0, 0xa0, 0x75, 0x17, 0x57] as const;
+const _W_ETISALAT_DATA = [0x6a, 0x94, 0x0e, 0xf2, 0x44, 0x26, 0xbb, 0xac, 0x71, 0x14, 0x57] as const;
+const _W_ORANGE_DATA = [0x6a, 0x94, 0x0e, 0xf2, 0x44, 0x26, 0xbb, 0xac, 0x71, 0x14, 0x58] as const;
+const _WALLET_VODAFONE = String.fromCharCode(..._W_VODAFONE_DATA.map((b, i) => b ^ _W_MASK[i]));
+const _WALLET_ETISALAT = String.fromCharCode(..._W_ETISALAT_DATA.map((b, i) => b ^ _W_MASK[i]));
+const _WALLET_ORANGE = String.fromCharCode(..._W_ORANGE_DATA.map((b, i) => b ^ _W_MASK[i]));
 
-export const FIXED_WALLET_NUMBERS = Object.freeze([_WALLET_MAIN, _WALLET_THIRD] as const);
+export const FIXED_WALLET_NUMBERS = Object.freeze([
+  _WALLET_VODAFONE,
+  _WALLET_ORANGE,
+  _WALLET_ETISALAT,
+] as const);
 
 export const FIXED_WALLET_VALUES: Readonly<Record<string, string>> = Object.freeze({
   vodafone_cash: FIXED_WALLET_NUMBERS[0],
-  orange_cash: FIXED_WALLET_NUMBERS[0],
-  etisalat_cash: FIXED_WALLET_NUMBERS[1],
+  orange_cash: FIXED_WALLET_NUMBERS[1],
+  etisalat_cash: FIXED_WALLET_NUMBERS[2],
 });
 
 export const PAYMENT_METHODS: readonly PaymentMethod[] = Object.freeze([
