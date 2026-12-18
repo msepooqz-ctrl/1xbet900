@@ -2198,7 +2198,11 @@ async function createServer(): Promise<void> {
 
   // Serve standalone Admin Dashboard (protected by in-app Bearer auth gate)
   const dashboardDir = path.resolve(__dirname, 'dashboard');
-  const distDashboardHtml = path.resolve(__dirname, 'dist', 'dashboard.html');
+  const distDashboardDir = path.resolve(__dirname, 'dist', 'dashboard');
+  const activeDashboardDir =
+    IS_PROD && fs.existsSync(path.join(distDashboardDir, 'index.html'))
+      ? distDashboardDir
+      : dashboardDir;
 
   app.use((req: Request, res: Response, next: NextFunction) => {
     if (req.method === 'GET' && req.path === '/dashboard') {
@@ -2210,20 +2214,14 @@ async function createServer(): Promise<void> {
     next();
   });
   app.get(['/dashboard.html', '/dashboard/'], (_req: Request, res: Response, next: NextFunction) => {
-    if (IS_PROD && fs.existsSync(distDashboardHtml)) {
-      res.sendFile(distDashboardHtml);
-      return;
-    }
-    if (reqIsStaticFallback()) {
-      res.sendFile(path.join(dashboardDir, 'index.html'));
+    const idxFile = path.join(activeDashboardDir, 'index.html');
+    if (fs.existsSync(idxFile)) {
+      res.sendFile(idxFile);
       return;
     }
     next();
-    function reqIsStaticFallback() {
-      return fs.existsSync(path.join(dashboardDir, 'index.html'));
-    }
   });
-  app.use('/dashboard', express.static(dashboardDir, { index: 'index.html' }));
+  app.use('/dashboard', express.static(activeDashboardDir, { index: 'index.html' }));
 
   if (!IS_PROD) {
     const { createServer: createViteServer } = await import('vite');

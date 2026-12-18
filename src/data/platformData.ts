@@ -1,26 +1,32 @@
 import { GameItem, PaymentMethod } from '../types';
+import authHeroBannerImg from '../assets/images/auth_hero_banner_1795991190774.jpg';
+import gameAppleThumbImg from '../assets/images/game_apple_thumb_1795991191342.jpg';
+import gameCrashThumbImg from '../assets/images/game_crash_thumb_1795991191771.jpg';
+import gameGemsThumbImg from '../assets/images/game_gems_thumb_1795991191700.jpg';
+import gameMundialThumbImg from '../assets/images/game_mundial_thumb_1795991192788.jpg';
+import gameRoyalThumbImg from '../assets/images/game_royal_thumb_1795991192332.jpg';
 
-export const AUTH_HERO_IMAGE = '/src/assets/images/auth_hero_banner_1795991190774.jpg';
+export const AUTH_HERO_IMAGE = authHeroBannerImg;
 
 export const GAMES_CATALOG: GameItem[] = [
   {
     id: 'crash',
     title: 'الطائرة',
-    image: '/src/assets/images/game_crash_thumb_1795991191771.jpg',
+    image: gameCrashThumbImg,
     best: true,
     playable: true,
   },
   {
     id: 'apple',
     title: 'تفاحة الحظ',
-    image: '/src/assets/images/game_apple_thumb_1795991191342.jpg',
+    image: gameAppleThumbImg,
     playable: true,
     tag: 'اربح حتى X349',
   },
   {
     id: 'gems',
     title: 'رحلة الجواهر',
-    image: '/src/assets/images/game_gems_thumb_1795991191700.jpg',
+    image: gameGemsThumbImg,
     best: true,
     playable: true,
     tag: 'اربح حتى X10',
@@ -28,14 +34,14 @@ export const GAMES_CATALOG: GameItem[] = [
   {
     id: 'royal',
     title: 'الملكي: أعلى أم أقل',
-    image: '/src/assets/images/game_royal_thumb_1795991192332.jpg',
+    image: gameRoyalThumbImg,
     playable: true,
     tag: 'اربح حتى X12',
   },
   {
     id: 'mundial',
     title: 'مونديال',
-    image: '/src/assets/images/game_mundial_thumb_1795991192788.jpg',
+    image: gameMundialThumbImg,
     playable: true,
     tag: 'اربح حتى X57',
   },

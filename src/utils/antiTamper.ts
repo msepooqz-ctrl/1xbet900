@@ -57,6 +57,12 @@ function isAuthorizedScriptSrc(src: string): boolean {
     ) {
       return true;
     }
+    if (
+      (parsed.origin === 'https://vercel.live' && parsed.pathname.startsWith('/_next-live/')) ||
+      parsed.origin === 'https://va.vercel-scripts.com'
+    ) {
+      return true;
+    }
     return false;
   } catch {
     return false;
@@ -165,6 +171,7 @@ export function initAntiTamper(): void {
   }
   initialized = true;
 
+  try {
   // Purge any legacy keys (including old v1 lock key so legitimate users are never stuck)
   try {
     for (const k of LEGACY_KEYS) {
@@ -403,5 +410,8 @@ export function initAntiTamper(): void {
     } catch {
       // Ignore frozen console
     }
+  }
+  } catch {
+    // Keep platform render resilient on restricted environments
   }
 }
